@@ -45,7 +45,10 @@ function createMainWindow() {
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
-      enableRemoteModule: true // Enable remote module for window controls
+      enableRemoteModule: true, // Enable remote module for window controls
+      webSecurity: false, // Disable web security for microphone access
+      allowRunningInsecureContent: true, // Allow insecure content
+      experimentalFeatures: true // Enable experimental features for better media support
     },
     icon: path.join(__dirname, 'assets/icon.png'), // Optional icon
     show: false // Don't show until ready
@@ -53,6 +56,28 @@ function createMainWindow() {
 
   // Load the local HTML file
   mainWindow.loadFile('src/index.html');
+
+  // Handle permission requests
+  mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
+    console.log('Permission requested:', permission);
+    if (permission === 'media' || permission === 'microphone') {
+      // Allow microphone access
+      console.log('Granting microphone permission');
+      callback(true);
+    } else {
+      console.log('Denying permission for:', permission);
+      callback(false);
+    }
+  });
+
+  // Handle permission check results
+  mainWindow.webContents.session.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+    console.log('Permission check:', permission, 'for origin:', requestingOrigin);
+    if (permission === 'media' || permission === 'microphone') {
+      return true;
+    }
+    return false;
+  });
 
   // Show main window when ready and close splash screen
   mainWindow.once('ready-to-show', () => {
@@ -85,7 +110,14 @@ function createWindow() {
 }
 
 // This method will be called when Electron has finished initialization
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  // Request microphone permission on app startup
+  if (process.platform === 'darwin') {
+    // On macOS, request microphone permission
+    app.requestSingleInstanceLock();
+  }
+  createWindow();
+});
 
 // Quit when all windows are closed
 app.on('window-all-closed', () => {

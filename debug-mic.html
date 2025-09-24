@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microphone Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎤 Microphone Debug Test</h1>
+    
+    <div class="test-section">
+        <h2>Environment Check</h2>
+        <div id="envInfo"></div>
+        <button onclick="checkEnvironment()">Check Environment</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Microphone Permission Test</h2>
+        <div id="micStatus"></div>
+        <button onclick="testMicrophone()">Test Microphone Access</button>
+        <button onclick="stopMicrophone()" id="stopBtn" disabled>Stop Microphone</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Network Connection Test</h2>
+        <div id="networkStatus"></div>
+        <button onclick="testNetworkConnection()">Test Network Connection</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Speech Recognition Test</h2>
+        <div id="speechStatus"></div>
+        <button onclick="testSpeechRecognition()">Test Speech Recognition</button>
+        <button onclick="stopSpeechRecognition()" id="stopSpeechBtn" disabled>Stop Speech Recognition</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Debug Log</h2>
+        <div id="debugLog" class="log"></div>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <script>
+        let mediaStream = null;
+        let recognition = null;
+        let isListening = false;
+
+        function log(message) {
+            const logDiv = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function clearLog() {
+            document.getElementById('debugLog').textContent = '';
+        }
+
+        function setStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function checkEnvironment() {
+            log('🔍 Checking environment...');
+            
+            const envInfo = {
+                userAgent: navigator.userAgent,
+                isElectron: navigator.userAgent.toLowerCase().indexOf('electron') > -1,
+                hasMediaDevices: !!navigator.mediaDevices,
+                hasGetUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                hasSpeechRecognition: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
+                protocol: window.location.protocol,
+                hostname: window.location.hostname
+            };
+            
+            let envHtml = '<ul>';
+            for (const [key, value] of Object.entries(envInfo)) {
+                envHtml += `<li><strong>${key}:</strong> ${value}</li>`;
+            }
+            envHtml += '</ul>';
+            
+            document.getElementById('envInfo').innerHTML = envHtml;
+            log(`Environment check complete. Electron: ${envInfo.isElectron}`);
+        }
+
+        async function testMicrophone() {
+            log('🎤 Testing microphone access...');
+            setStatus('micStatus', 'Requesting microphone access...', 'info');
+            
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia not supported');
+                }
+                
+                mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    } 
+                });
+                
+                log('✅ Microphone access granted');
+                setStatus('micStatus', '✅ Microphone access granted! Stream active.', 'success');
+                document.getElementById('stopBtn').disabled = false;
+                
+            } catch (error) {
+                log(`❌ Microphone error: ${error.name} - ${error.message}`);
+                setStatus('micStatus', `❌ Error: ${error.name} - ${error.message}`, 'error');
+            }
+        }
+
+        function stopMicrophone() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+                log('🛑 Microphone stream stopped');
+                setStatus('micStatus', 'Microphone stream stopped', 'info');
+                document.getElementById('stopBtn').disabled = true;
+            }
+        }
+
+        async function testNetworkConnection() {
+            log('🌐 Testing network connection...');
+            setStatus('networkStatus', 'Checking network connection...', 'info');
+            
+            try {
+                const response = await fetch('https://www.google.com/generate_204', { 
+                    method: 'HEAD',
+                    mode: 'no-cors',
+                    cache: 'no-cache'
+                });
+                log('✅ Network connection successful');
+                setStatus('networkStatus', '✅ Network connection is working!', 'success');
+            } catch (error) {
+                log('❌ Network connection failed: ' + error.message);
+                setStatus('networkStatus', '❌ Network connection failed: ' + error.message, 'error');
+            }
+        }
+
+        function testSpeechRecognition() {
+            log('🗣️ Testing speech recognition...');
+            setStatus('speechStatus', 'Starting speech recognition...', 'info');
+            
+            if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+                log('❌ Speech recognition not supported');
+                setStatus('speechStatus', '❌ Speech recognition not supported in this browser', 'error');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = () => {
+                log('🎤 Speech recognition started');
+                setStatus('speechStatus', '🎤 Listening... Speak now!', 'success');
+                isListening = true;
+                document.getElementById('stopSpeechBtn').disabled = false;
+            };
+            
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                log(`🗣️ Heard: "${transcript}"`);
+                setStatus('speechStatus', `🗣️ Heard: "${transcript}"`, 'success');
+            };
+            
+            recognition.onerror = (event) => {
+                log(`❌ Speech recognition error: ${event.error}`);
+                setStatus('speechStatus', `❌ Error: ${event.error}`, 'error');
+                isListening = false;
+                document.getElementById('stopSpeechBtn').disabled = true;
+            };
+            
+            recognition.onend = () => {
+                log('🛑 Speech recognition ended');
+                setStatus('speechStatus', 'Speech recognition ended', 'info');
+                isListening = false;
+                document.getElementById('stopSpeechBtn').disabled = true;
+            };
+            
+            try {
+                recognition.start();
+                log('🎤 Speech recognition started successfully');
+            } catch (error) {
+                log(`❌ Failed to start speech recognition: ${error.message}`);
+                setStatus('speechStatus', `❌ Failed to start: ${error.message}`, 'error');
+            }
+        }
+
+        function stopSpeechRecognition() {
+            if (recognition && isListening) {
+                recognition.stop();
+                log('🛑 Speech recognition stopped');
+            }
+        }
+
+        // Auto-run environment check on load
+        window.addEventListener('load', () => {
+            log('🚀 Debug page loaded');
+            checkEnvironment();
+        });
+    </script>
+</body>
+</html>

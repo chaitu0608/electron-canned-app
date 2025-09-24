@@ -3,53 +3,1747 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Electron App</title>
-    <link rel="stylesheet" href="style.css">
+    <title>AI Bot Dummy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, #d8b4fe 25%, #93c5fd 50%, #d8b4fe 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'JioType', sans-serif;
+            background: linear-gradient(90deg, rgba(205, 156, 242, 0.50) -39.06%, rgba(246, 243, 255, 0.50) 139.06%), #FFF;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .ai-bot-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+        }
+
+        .ai-bot-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #141414;
+        }
+
+        .message.user .message-content {
+            background: #915fa6;
+            color: white;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .voice-input-container {
+            display: none;
+            padding: 1px;
+            border-radius: 32px;
+            margin: 0 16px 16px 16px;
+            background: linear-gradient(60deg, #EB81DB 14.21%, #8A38E7 87.55%);
+        }
+
+        .voice-input-container.show {
+            display: block;
+        }
+
+        .voice-input-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 32px;
+            background: white;
+        }
+
+        .voice-input-content {
+            flex: 1;
+            margin-right: 8px;
+        }
+
+        .voice-input-box {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            background: #f9fafb;
+        }
+
+        .listening-animation {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sound-bars {
+            display: flex;
+            align-items: center;
+            gap: 1px;
+        }
+
+        .sound-bar {
+            width: 1px;
+            background: #8b5cf6;
+            border-radius: 2px;
+            animation: soundWave 1s ease-in-out infinite;
+        }
+
+        .sound-bar:nth-child(1) { height: 16px; animation-delay: 0s; }
+        .sound-bar:nth-child(2) { height: 24px; animation-delay: 0.1s; }
+        .sound-bar:nth-child(3) { height: 12px; animation-delay: 0.2s; }
+        .sound-bar:nth-child(4) { height: 20px; animation-delay: 0.3s; }
+        .sound-bar:nth-child(5) { height: 16px; animation-delay: 0.4s; }
+        .sound-bar:nth-child(6) { height: 24px; animation-delay: 0.5s; }
+        .sound-bar:nth-child(7) { height: 12px; animation-delay: 0.6s; }
+        .sound-bar:nth-child(8) { height: 20px; animation-delay: 0.7s; }
+        .sound-bar:nth-child(9) { height: 16px; animation-delay: 0.8s; }
+        .sound-bar:nth-child(10) { height: 24px; animation-delay: 0.9s; }
+        .sound-bar:nth-child(11) { height: 12px; animation-delay: 1s; }
+
+        @keyframes soundWave {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .listening-text {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .transcribed-text {
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .voice-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voice-action-btn {
+            padding: 8px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .voice-cancel-btn {
+            color: #6b7280;
+            background: none;
+        }
+
+        .voice-cancel-btn:hover {
+            color: #374151;
+            background: #f3f4f6;
+        }
+
+        .voice-confirm-btn {
+            background: linear-gradient(135deg, #915fa6, #502584);
+            color: white;
+        }
+
+        .voice-confirm-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #7a4f8a, #3d1c5f);
+        }
+
+        .voice-confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .input-field {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 24px;
+            max-height: 72px;
+        }
+
+        .voice-btn, .send-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .voice-btn {
+            background: #f3f4f6;
+        }
+
+        .voice-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .send-btn {
+            background: #3E0084;
+        }
+
+        .send-btn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .send-btn:not(:disabled):hover {
+            background: #2d0061;
+        }
+
+        /* Photosynthesis Options Styling */
+        .photosynthesis-options {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 12px;
+        }
+
+        .photosynthesis-options .options-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #166534;
+            margin-bottom: 12px;
+        }
+
+        .photosynthesis-options .option-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: white;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .photosynthesis-options .option-button:hover {
+            background: #f0fdf4;
+        }
+
+        .photosynthesis-options .option-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photosynthesis-options .option-icon.document {
+            background: #dbeafe;
+        }
+
+        .photosynthesis-options .option-icon.presentation {
+            background: #e9d5ff;
+        }
+
+        .photosynthesis-options .option-icon.flashcard {
+            background: #fef3c7;
+        }
+
+        .photosynthesis-options .option-text {
+            flex: 1;
+        }
+
+        .photosynthesis-options .option-title {
+            font-weight: 500;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .photosynthesis-options .option-description {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* Rukmani Options Styling */
+        .rukmani-options {
+            margin-top: 16px;
+            padding: 16px;
+            background: #fff7ed;
+            border: 1px solid #fdba74;
+            border-radius: 12px;
+        }
+
+        .rukmani-options .options-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #9a3412;
+            margin-bottom: 12px;
+        }
+
+        .rukmani-options .option-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: white;
+            border: 1px solid #fdba74;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .rukmani-options .option-button:hover {
+            background: #fff7ed;
+        }
+
+        .rukmani-options .option-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rukmani-options .option-icon.document {
+            background: #dbeafe;
+        }
+
+        .rukmani-options .option-icon.presentation {
+            background: #e9d5ff;
+        }
+
+        .rukmani-options .option-icon.flashcard {
+            background: #fef3c7;
+        }
+
+        .rukmani-options .option-text {
+            flex: 1;
+        }
+
+        .rukmani-options .option-title {
+            font-weight: 500;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .rukmani-options .option-description {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* Flashcard Popup */
+        .flashcard-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .flashcard-popup {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .flashcard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .flashcard-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .flashcard-front, .flashcard-back {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 40px;
+            margin-bottom: 20px;
+            transition: all 0.6s;
+        }
+
+        .flashcard-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: rotateY(180deg);
+            opacity: 0;
+        }
+
+        .flashcard-flipped .flashcard-front {
+            transform: rotateY(180deg);
+            opacity: 0;
+        }
+
+        .flashcard-flipped .flashcard-back {
+            transform: rotateY(0deg);
+            opacity: 1;
+        }
+
+        .flashcard-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        .flashcard-instruction {
+            color: #64748b;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* Typing animation styles - matching React component */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            max-width: fit-content;
+        }
+
+        .typing-animation {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .typing-animation .line {
+            height: 16px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #d8b4fe 25%, #93c5fd 50%, #d8b4fe 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+            display: block;
+        }
+
+        .typing-animation .line:first-child {
+            width: 100%;
+            min-width: 400px;
+        }
+
+        .typing-animation .line:last-child {
+            width: 70%;
+            min-width: 220px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div id="aiBot" class="ai-bot-container">
+        <div class="ai-bot-content" id="chatContent">
+            <!-- Messages will be added here -->
+        </div>
+        
+        
+        <!-- Voice Input Container -->
+        <div class="voice-input-container" id="voiceInputContainer">
+            <div class="voice-input-inner">
+                <div class="voice-input-content">
+                    <div class="voice-input-box" id="voiceInputBox">
+                        <div class="listening-animation" id="listeningAnimation" style="display: none;">
+                            <div class="sound-bars">
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                                <div class="sound-bar"></div>
+                            </div>
+                            <span class="listening-text">Listening...</span>
+                        </div>
+                        <div class="transcribed-text" id="transcribedText" style="display: none;"></div>
+                    </div>
+                </div>
+                
+                <div class="voice-actions">
+                    <button class="voice-action-btn voice-cancel-btn" id="voiceCancelBtn" title="Cancel">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    
+                    <button class="voice-action-btn voice-confirm-btn" id="voiceConfirmBtn" disabled title="Confirm">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
 
-    <div class="container">
-        <header>
-            <h1>Welcome to My Electron App</h1>
-            <p>A minimal cross-platform desktop application</p>
-        </header>
-        
-        <main>
-            <div class="card">
-                <h2>Features</h2>
-                <ul>
-                    <li>✅ Cross-platform (Linux, Windows, macOS)</li>
-                    <li>✅ Modern UI with CSS</li>
-                    <li>✅ Interactive JavaScript</li>
-                    <li>✅ Local file loading</li>
-                </ul>
-            </div>
-            
-            <div class="card">
-                <h2>Platform Info</h2>
-                <p>Current platform: <span id="platform"></span></p>
-                <p>Electron version: <span id="electron-version"></span></p>
-                <p>Node.js version: <span id="node-version"></span></p>
-            </div>
-            
-            <div class="card">
-                <h2>Interactive Demo</h2>
-                <button id="click-me" class="btn">Click Me!</button>
-                <p id="click-count">Click count: 0</p>
-            </div>
-            
-            <div class="card">
-                <h2>Time Display</h2>
-                <p id="current-time">Loading...</p>
-                <button id="toggle-timer" class="btn">Toggle Timer</button>
-            </div>
-        </main>
-        
-        <footer>
-            <p>Built with ❤️ using Electron.js</p>
-        </footer>
+        <!-- Regular Input Container -->
+        <div class="input-container" id="regularInputContainer">
+            <textarea 
+                id="messageInput" 
+                class="input-field" 
+                placeholder="To get started, ask me anything..."
+                rows="1"
+            ></textarea>
+            <button class="voice-btn" id="voiceBtn" title="Start voice recognition">
+                <img src="ai-bot-assets/icons/mic_icon.svg" alt="Microphone" style="width: 24px; height: 24px;">
+            </button>
+            <button class="send-btn" id="sendBtn" disabled>
+                <img src="ai-bot-assets/icons/disabled-icon.svg" alt="Send" style="width: 40px; height: 40px;">
+            </button>
+        </div>
     </div>
-    
-    <script src="script.js"></script>
+
+    <script>
+        class AIBot {
+            constructor() {
+                this.chatContent = document.getElementById('chatContent');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.voiceBtn = document.getElementById('voiceBtn');
+                this.voiceInputContainer = document.getElementById('voiceInputContainer');
+                this.regularInputContainer = document.getElementById('regularInputContainer');
+                this.listeningAnimation = document.getElementById('listeningAnimation');
+                this.transcribedText = document.getElementById('transcribedText');
+                this.voiceCancelBtn = document.getElementById('voiceCancelBtn');
+                this.voiceConfirmBtn = document.getElementById('voiceConfirmBtn');
+                this.recognition = null;
+                this.isListening = false;
+                this.showVoiceInput = false;
+                this.transcribedTextContent = '';
+                this.bankingConversationState = null;
+                this.mediaStream = null;
+                
+                this.initializeElements();
+                this.attachEventListeners();
+                this.addWelcomeMessage();
+            }
+
+            initializeElements() {
+                // Elements are already initialized in constructor
+            }
+
+            attachEventListeners() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.messageInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                this.messageInput.addEventListener('input', () => {
+                    this.messageInput.style.height = 'auto';
+                    this.messageInput.style.height = Math.min(72, Math.max(24, this.messageInput.scrollHeight)) + 'px';
+                    this.updateSendButton();
+                });
+
+                // Add keyboard shortcut for Cmd+K / Ctrl+K
+                document.addEventListener('keydown', (e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                        e.preventDefault();
+                        this.showKeyboardShortcutPopup();
+                    }
+                });
+
+                // Voice recognition
+                this.voiceBtn.addEventListener('click', () => this.startVoiceRecognition());
+                this.voiceCancelBtn.addEventListener('click', () => this.cancelVoiceInput());
+                this.voiceConfirmBtn.addEventListener('click', () => this.confirmVoiceInput());
+            }
+
+            addWelcomeMessage() {
+                // Check URL parameters for personalized welcome message
+                const urlParams = new URLSearchParams(window.location.search);
+                const userParam = urlParams.get('user');
+                
+                let welcomeContent = '';
+                if (userParam === 'rukmani') {
+                    welcomeContent = "👋 Hello Rukmini! I'm your AI companion.\n\nI can help you start a home business - from pickle making to daily operations. Would you like to start a business?";
+                } else if (userParam === 'shreya') {
+                    welcomeContent = "👋 Hello Shreya! I'm your AI companion.\n\nI'm here in student-safe mode to help you with your studies, access your lesson materials, submit assignments, and track your progress. What subject would you like to work on today?";
+                } else if (userParam === 'avinash') {
+                    welcomeContent = "👋 नमस्ते अविनाश! मैं आपका AI साथी हूँ!\n\nमैं आपसे बात करने, आपकी मदद करने और आपके विचारों को समझने के लिए यहाँ हूँ। चाहे आपको मदद चाहिए हो, प्रेरणा चाहिए हो, या बस किसी साथी की ज़रूरत हो, मैं आपकी मदद के लिए तैयार हूँ। आज आपके मन में क्या चल रहा है?";
+                } else {
+                    welcomeContent = "Hello! I'm JIA your AI teaching assistant. I'm here to help with anything you need — from navigating your operating system and solving tech issues to answering FAQs and general questions.";
+                }
+                
+                this.addMessage(welcomeContent, false);
+            }
+
+            showTypingIndicator() {
+                console.log('🎯 Showing typing indicator...');
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'message bot-message typing-indicator';
+                typingDiv.id = 'typing-indicator';
+                
+                const avatar = document.createElement('img');
+                avatar.src = 'ai-bot-assets/icons/ai-assistant.svg';
+                avatar.alt = 'AI Assistant';
+                avatar.style.cssText = 'width: 32px; height: 32px; border-radius: 50%; margin-right: 12px; flex-shrink: 0;';
+                
+                const typingContent = document.createElement('div');
+                typingContent.innerHTML = `
+                    <div class="typing-animation">
+                        <div class="line"></div>
+                        <div class="line"></div>
+                    </div>
+                `;
+                
+                typingDiv.appendChild(avatar);
+                typingDiv.appendChild(typingContent);
+                
+                this.chatContent.appendChild(typingDiv);
+                this.chatContent.scrollTop = this.chatContent.scrollHeight;
+                console.log('✅ Typing indicator added to DOM');
+                console.log('🔍 Typing indicator HTML:', typingDiv.outerHTML);
+                console.log('🔍 Lines found:', typingDiv.querySelectorAll('.line').length);
+            }
+
+            hideTypingIndicator() {
+                const typingIndicator = document.getElementById('typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+
+            addMessage(content, isUser = false, options = null) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                if (!isUser) {
+                    avatar.innerHTML = '<img src="ai-bot-assets/icons/ai-assistant.svg" alt="AI Assistant" style="width: 40px; height: 40px;">';
+                } else {
+                    // No avatar for user messages
+                    avatar.style.display = 'none';
+                }
+                
+                const messageContent = document.createElement('div');
+                messageContent.className = 'message-content';
+                
+                // If options are provided, include them inside the message content
+                if (options) {
+                    messageContent.innerHTML = `
+                        <div>${content}</div>
+                        <div class="options-container ${options.type}" style="margin-top: 16px;">
+                            <div class="options-title">${options.title}</div>
+                            ${options.buttons.map(button => `
+                                <button class="option-button" data-action="${button.action}">
+                                    <div class="option-icon ${button.type}">
+                                        ${button.icon}
+                                    </div>
+                                    <div class="option-text">
+                                        <div class="option-title">${button.title}</div>
+                                        <div class="option-description">${button.description}</div>
+                                    </div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    // Add event listeners to the buttons
+                    messageContent.querySelectorAll('.option-button').forEach(button => {
+                        button.addEventListener('click', () => {
+                            const action = button.getAttribute('data-action');
+                            this.handleOptionClick(action);
+                        });
+                    });
+                } else {
+                    messageContent.textContent = content;
+                }
+                
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(messageContent);
+                this.chatContent.appendChild(messageDiv);
+
+                this.scrollToBottom();
+            }
+
+
+            handleOptionClick(action) {
+                if (action === 'document') {
+                    this.openDocument();
+                } else if (action === 'presentation') {
+                    this.openPresentation();
+                } else if (action === 'flashcard') {
+                    this.openFlashcard();
+                }
+            }
+
+            openDocument() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const userParam = urlParams.get('user');
+                
+                let fileId = 'default-file-id';
+                if (userParam === 'avinash') {
+                    fileId = 'a47865ec-29f2-46b4-ab1b-cfa2ba71b4de$73a9f498-bef6-4689-9bb2-bf70d7d71251!7ce0f6a7-f31a-4b6d-a24b-8a0c0b332805';
+                } else if (userParam === 'rukmani') {
+                    fileId = 'a47865ec-29f2-46b4-ab1b-cfa2ba71b4de$73a9f498-bef6-4689-9bb2-bf70d7d71251!46c72c79-f873-4f73-88e1-dc5e358cb79c';
+                }
+                
+                this.openFileViaAPI(fileId);
+            }
+
+            openPresentation() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const userParam = urlParams.get('user');
+                
+                let presentationUrl = 'https://decksai-dev.workspace.jio/presentation?id=default-id';
+                if (userParam === 'shreya') {
+                    presentationUrl = 'https://decksai-dev.workspace.jio/presentation?id=7af636e4-0b48-4009-ba5e-a99b43c5dd4b';
+                }
+                
+                window.open(presentationUrl, '_blank');
+            }
+
+            openFlashcard() {
+                this.showFlashcardPopup();
+            }
+
+            showFlashcardPopup() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100vw;
+                    height: 100vh;
+                    background: rgba(0, 0, 0, 0.5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 1000;
+                    cursor: pointer;
+                `;
+
+                // Add transparent close button
+                const closeButton = document.createElement('button');
+                closeButton.innerHTML = '&times;';
+                closeButton.style.cssText = `
+                    position: absolute;
+                    top: 20px;
+                    right: 20px;
+                    background: none;
+                    border: none;
+                    font-size: 32px;
+                    color: rgba(255, 255, 255, 0.7);
+                    cursor: pointer;
+                    z-index: 1001;
+                `;
+
+                // Add transparent "Click to flip" text
+                const flipText = document.createElement('div');
+                flipText.textContent = 'Click to flip';
+                flipText.style.cssText = `
+                    position: absolute;
+                    bottom: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: 16px;
+                    pointer-events: none;
+                    z-index: 1001;
+                `;
+
+                const flashcardContainer = document.createElement('div');
+                flashcardContainer.style.cssText = `
+                    position: relative;
+                    width: 100%;
+                    max-width: 500px;
+                    margin: 0 auto;
+                    cursor: pointer;
+                `;
+
+                const flashcardFront = document.createElement('div');
+                flashcardFront.style.cssText = `
+                    transition: all 0.6s;
+                `;
+                flashcardFront.innerHTML = '<img src="ai-bot-assets/icons/photosynthesis_front.png" alt="What is Photosynthesis?" style="max-width: 100%; height: auto; display: block;">';
+
+                const flashcardBack = document.createElement('div');
+                flashcardBack.style.cssText = `
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    transform: rotateY(180deg);
+                    opacity: 0;
+                    transition: all 0.6s;
+                `;
+                flashcardBack.innerHTML = '<img src="ai-bot-assets/icons/photosynthesis_back.png" alt="Photosynthesis Answer" style="max-width: 100%; height: auto; display: block;">';
+
+                flashcardContainer.appendChild(flashcardFront);
+                flashcardContainer.appendChild(flashcardBack);
+                overlay.appendChild(closeButton);
+                overlay.appendChild(flipText);
+                overlay.appendChild(flashcardContainer);
+                document.body.appendChild(overlay);
+
+                // Add click event to flip the card
+                flashcardContainer.addEventListener('click', () => {
+                    if (flashcardFront.style.opacity !== '0') {
+                        // Flip to back
+                        flashcardFront.style.transform = 'rotateY(180deg)';
+                        flashcardFront.style.opacity = '0';
+                        flashcardBack.style.transform = 'rotateY(0deg)';
+                        flashcardBack.style.opacity = '1';
+                    } else {
+                        // Flip to front
+                        flashcardFront.style.transform = 'rotateY(0deg)';
+                        flashcardFront.style.opacity = '1';
+                        flashcardBack.style.transform = 'rotateY(180deg)';
+                        flashcardBack.style.opacity = '0';
+                    }
+                });
+
+                // Close button event
+                closeButton.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.body.removeChild(overlay);
+                });
+
+                // Close on overlay click
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        document.body.removeChild(overlay);
+                    }
+                });
+            }
+
+            handleDocumentClick() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const userParam = urlParams.get('user');
+                
+                let fileId = 'default-file-id';
+                if (userParam === 'avinash') {
+                    fileId = 'a47865ec-29f2-46b4-ab1b-cfa2ba71b4de$73a9f498-bef6-4689-9bb2-bf70d7d71251!7ce0f6a7-f31a-4b6d-a24b-8a0c0b332805';
+                } else if (userParam === 'rukmani') {
+                    fileId = 'a47865ec-29f2-46b4-ab1b-cfa2ba71b4de$73a9f498-bef6-4689-9bb2-bf70d7d71251!46c72c79-f873-4f73-88e1-dc5e358cb79c';
+                }
+                
+                this.openFileViaAPI(fileId);
+            }
+
+            openFileViaAPI(fileId) {
+                this.addMessage('📄 Opening document...', false);
+                // In real implementation, you would make an API call here
+                setTimeout(() => {
+                    this.addMessage('Document opened successfully!', false);
+                }, 1000);
+            }
+
+            updateSendButton() {
+                const hasText = this.messageInput.value.trim().length > 0;
+                this.sendBtn.disabled = !hasText;
+                if (hasText) {
+                    this.sendBtn.innerHTML = '<img src="ai-bot-assets/icons/send-icon.svg" alt="Send" style="width: 40px; height: 40px;">';
+                } else {
+                    this.sendBtn.innerHTML = '<img src="ai-bot-assets/icons/disabled-icon.svg" alt="Send" style="width: 40px; height: 40px;">';
+                }
+            }
+
+            sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+
+                this.addMessage(message, true);
+                this.messageInput.value = '';
+                this.messageInput.style.height = 'auto';
+                this.updateSendButton();
+
+                // Show typing indicator
+                console.log('🎯 About to show typing indicator...');
+                this.showTypingIndicator();
+                
+                // Simulate bot response
+                setTimeout(() => {
+                    console.log('🎯 Hiding typing indicator...');
+                    this.hideTypingIndicator();
+                    this.generateResponse(message);
+                }, 1500);
+            }
+
+            generateResponse(input) {
+                const lowerInput = input.toLowerCase();
+                
+                if (lowerInput.includes('photosynthesis') && lowerInput.includes('concept')) {
+                    this.addMessage("I'll help you understand photosynthesis concepts. Choose how you'd like to learn:", false, {
+                        type: 'photosynthesis-options',
+                        title: 'Choose Your Learning Format:',
+                        buttons: [
+                            {
+                                type: 'document',
+                                icon: '<img src="ai-bot-assets/icons/file-text.svg" alt="Document" style="width: 24px; height: 24px;">',
+                                title: 'Word Document',
+                                description: 'Comprehensive written guide on photosynthesis',
+                                action: 'document'
+                            },
+                            {
+                                type: 'presentation',
+                                icon: '<img src="ai-bot-assets/icons/presentation.svg" alt="Presentation" style="width: 24px; height: 24px;">',
+                                title: 'PowerPoint Presentation',
+                                description: 'Visual slides with diagrams and explanations',
+                                action: 'presentation'
+                            },
+                            {
+                                type: 'flashcard',
+                                icon: '🃏',
+                                title: 'Interactive Flashcards',
+                                description: 'Test your knowledge with Q&A cards',
+                                action: 'flashcard'
+                            }
+                        ]
+                    });
+                } else if (lowerInput.includes('आम') || lowerInput.includes('अचार') || lowerInput.includes('बिज़नेस')) {
+                    this.addMessage("ज़रूर! मैं आपके आम के अचार के बिज़नेस के लिए सामग्री तैयार करूंगा। आप कैसे सीखना चाहते हैं?", false, {
+                        type: 'rukmani-options',
+                        title: 'अपना व्यवसाय सीखने का तरीका चुनें:',
+                        buttons: [
+                            {
+                                type: 'document',
+                                icon: '<img src="ai-bot-assets/icons/file-text.svg" alt="Document" style="width: 24px; height: 24px;">',
+                                title: 'व्यवसाय योजना दस्तावेज़',
+                                description: 'आम के अचार के व्यवसाय की पूरी गाइड',
+                                action: 'document'
+                            },
+                            {
+                                type: 'presentation',
+                                icon: '<img src="ai-bot-assets/icons/presentation.svg" alt="Presentation" style="width: 24px; height: 24px;">',
+                                title: 'प्रेज़ेंटेशन',
+                                description: 'इन्वेस्टर के लिए पिच डेक',
+                                action: 'presentation'
+                            },
+                            {
+                                type: 'flashcard',
+                                icon: '🃏',
+                                title: 'व्यवसाय कार्ड',
+                                description: 'व्यवसाय के बारे में सीखने के लिए कार्ड',
+                                action: 'flashcard'
+                            }
+                        ]
+                    });
+                } else if (lowerInput.includes('बैंक') || lowerInput.includes('खोलना')) {
+                    this.bankingConversationState = 'waiting_for_name';
+                    this.addMessage("बैंक खाता खोलने के लिए मुझे आपकी कुछ जानकारी चाहिए। पहले आपका नाम बताएं:", false);
+                } else if (this.bankingConversationState) {
+                    this.handleBankingConversation(input);
+                } else {
+                    this.addMessage("I understand you're looking for help. Could you please be more specific about what you need assistance with?", false);
+                }
+            }
+
+            handleBankingConversation(input) {
+                switch (this.bankingConversationState) {
+                    case 'waiting_for_name':
+                        this.bankingConversationState = 'waiting_for_address';
+                        this.addMessage(`धन्यवाद ${input}! अब आपका पता बताएं:`, false);
+                        break;
+                    
+                    case 'waiting_for_address':
+                        this.bankingConversationState = 'waiting_for_aadhaar_mobile';
+                        this.addMessage(`पता दर्ज हो गया। अब आपका आधार लिंक्ड मोबाइल नंबर बताएं:`, false);
+                        break;
+                    
+                    case 'waiting_for_aadhaar_mobile':
+                        this.bankingConversationState = 'waiting_for_dob';
+                        this.addMessage(`मोबाइल नंबर दर्ज हो गया। अब आपकी जन्म तिथि बताएं (DD/MM/YYYY):`, false);
+                        break;
+                    
+                    case 'waiting_for_dob':
+                        this.bankingConversationState = 'waiting_for_pan';
+                        this.addMessage(`जन्म तिथि दर्ज हो गई। अब आपका PAN नंबर बताएं:`, false);
+                        break;
+                    
+                    case 'waiting_for_pan':
+                        this.bankingConversationState = 'waiting_for_aadhaar_number';
+                        this.addMessage(`PAN नंबर दर्ज हो गया। अब आपका 12-अंकीय आधार नंबर बताएं:`, false);
+                        break;
+                    
+                    case 'waiting_for_aadhaar_number':
+                        this.bankingConversationState = 'completed';
+                        this.addMessage(`सभी जानकारी प्राप्त हो गई है। यह रही आपकी फ़ाइल नया बैंक खाता फॉर्म:`, false);
+                        // Show typing indicator and add document link
+                        this.showTypingIndicator();
+                        setTimeout(() => {
+                            this.hideTypingIndicator();
+                            this.handleDocumentClick();
+                        }, 1500);
+                        // Reset the conversation state
+                        this.bankingConversationState = null;
+                        break;
+                    
+                    default:
+                        this.addMessage("कृपया अपनी जानकारी दें।", false);
+                        break;
+                }
+            }
+
+            async startVoiceRecognition() {
+                console.log('🎤 Starting voice recognition...');
+                
+                // If already in voice mode, just restart recognition
+                if (this.showVoiceInput) {
+                    if (this.recognition) {
+                        this.recognition.stop();
+                    }
+                    this.isListening = true;
+                    this.transcribedTextContent = '';
+                    this.updateVoiceInputDisplay();
+                    this.recognition.start();
+                    return;
+                }
+                
+                this.showVoiceInput = true;
+                this.transcribedTextContent = '';
+                this.updateVoiceInputDisplay();
+                
+                // Check if user is rukmani and hardcode the text
+                const urlParams = new URLSearchParams(window.location.search);
+                const userParam = urlParams.get('user');
+                
+                if (userParam === 'rukmani') {
+                    // Hardcode the text for rukmani user
+                    const hardcodedText = 'मैं अचार का व्यवसाय शुरू करना चाहता हूँ। मेरे लिए एक व्यवसाय योजना बनाएँ';
+                    this.isListening = true;
+                    this.updateVoiceInputDisplay();
+                    setTimeout(() => {
+                        this.transcribedTextContent = hardcodedText;
+                        this.isListening = false;
+                        this.updateVoiceInputDisplay();
+                    }, 3000);
+                    return;
+                }
+                
+                // Check if we're in Electron environment
+                const isElectron = window.navigator.userAgent.toLowerCase().indexOf('electron') > -1;
+                console.log('🎤 Running in Electron:', isElectron);
+                
+                // Check network connection first
+                console.log('🌐 Checking network connection...');
+                this.showNetworkCheckIndicator();
+                const hasNetwork = await this.checkNetworkConnection();
+                this.hideNetworkCheckIndicator();
+                
+                if (!hasNetwork) {
+                    console.log('🌐 No network connection detected');
+                    this.showNetworkErrorDialog();
+                    return;
+                }
+
+                // Request microphone permission first
+                try {
+                    console.log('🎤 Requesting microphone permission...');
+                    
+                    // Check if getUserMedia is available
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('getUserMedia not supported');
+                    }
+                    
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        } 
+                    });
+                    console.log('🎤 Microphone permission granted, stream:', stream);
+                    
+                    // Keep the stream active for speech recognition
+                    this.mediaStream = stream;
+                    
+                    // Proceed with speech recognition
+                    this.initializeSpeechRecognition();
+                    
+                } catch (error) {
+                    console.error('🎤 Microphone permission error:', error);
+                    this.isListening = false;
+                    this.updateVoiceInputDisplay();
+                    
+                    if (error.name === 'NotAllowedError') {
+                        console.log('🎤 Permission denied by user');
+                        this.showPermissionDeniedMessage();
+                    } else if (error.name === 'NotFoundError') {
+                        console.log('🎤 No microphone found');
+                        alert('No microphone found. Please connect a microphone and try again.');
+                    } else if (error.name === 'NotSupportedError') {
+                        console.log('🎤 getUserMedia not supported');
+                        alert('Voice input is not supported in this environment. Please use a modern browser.');
+                    } else {
+                        console.log('🎤 Unknown error:', error.message);
+                        alert(`Error accessing microphone: ${error.message}. Please check your microphone settings and try again.`);
+                    }
+                }
+            }
+
+            initializeSpeechRecognition() {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.continuous = false;
+                    this.recognition.interimResults = true; // Enable interim results
+                    
+                    // Set language based on user parameter
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const userParam = urlParams.get('user');
+                    if (userParam === 'avinash') {
+                        this.recognition.lang = 'hi-IN'; // Hindi for Avinash
+                    } else {
+                        this.recognition.lang = 'en-US'; // English for others
+                    }
+                    
+                    this.recognition.maxAlternatives = 1;
+                    
+                    this.recognition.onstart = () => {
+                        console.log('🎤 Voice recognition started');
+                        this.isListening = true;
+                        this.updateVoiceInputDisplay();
+                    };
+                    
+                    this.recognition.onresult = (event) => {
+                        console.log('🎤 Voice recognition result:', event);
+                        let finalTranscript = '';
+                        let interimTranscript = '';
+                        
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            const transcript = event.results[i][0].transcript;
+                            if (event.results[i].isFinal) {
+                                finalTranscript += transcript;
+                            } else {
+                                interimTranscript += transcript;
+                            }
+                        }
+                        
+                        if (finalTranscript) {
+                            this.transcribedTextContent = finalTranscript;
+                            this.isListening = false;
+                            this.updateVoiceInputDisplay();
+                            console.log('🎤 Final transcript:', finalTranscript);
+                        } else if (interimTranscript) {
+                            this.transcribedTextContent = interimTranscript;
+                            this.updateVoiceInputDisplay();
+                            console.log('🎤 Interim transcript:', interimTranscript);
+                        }
+                    };
+                    
+                    this.recognition.onerror = (event) => {
+                        console.error('🎤 Voice recognition error:', event.error);
+                        this.isListening = false;
+                        this.updateVoiceInputDisplay();
+                        if (event.error === 'not-allowed') {
+                            this.showPermissionDeniedMessage();
+                        } else if (event.error === 'no-speech') {
+                            alert('No speech detected. Please try again.');
+                        } else if (event.error === 'network') {
+                            this.showNetworkErrorDialog();
+                        } else if (event.error === 'audio-capture') {
+                            alert('Audio capture error. Please check your microphone.');
+                        } else {
+                            alert('Voice recognition error. Please try again.');
+                        }
+                    };
+                    
+                    this.recognition.onend = () => {
+                        console.log('🎤 Voice recognition ended');
+                        this.isListening = false;
+                        this.updateVoiceInputDisplay();
+                    };
+                    
+                    try {
+                        console.log('🎤 Starting speech recognition...');
+                        this.recognition.start();
+                        
+                        // Add a timeout to handle cases where recognition doesn't start
+                        setTimeout(() => {
+                            if (this.isListening && !this.transcribedTextContent) {
+                                console.log('🎤 Voice recognition timeout - no speech detected');
+                                this.isListening = false;
+                                this.updateVoiceInputDisplay();
+                                alert('No speech detected. Please try speaking again.');
+                            }
+                        }, 10000); // 10 second timeout
+                        
+                    } catch (error) {
+                        console.error('🎤 Error starting recognition:', error);
+                        this.isListening = false;
+                        this.updateVoiceInputDisplay();
+                        alert('Error starting voice recognition. Please try again.');
+                    }
+                } else {
+                    console.warn('🎤 Speech recognition not supported in this browser');
+                    alert('Speech recognition is not supported in this browser. Please use a modern browser like Chrome or Edge.');
+                }
+            }
+
+            showPermissionDeniedMessage() {
+                const permissionMessage = document.createElement('div');
+                permissionMessage.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #fee2e2;
+                    border: 1px solid #fca5a5;
+                    border-radius: 8px;
+                    padding: 16px;
+                    max-width: 350px;
+                    z-index: 1000;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                `;
+                
+                permissionMessage.innerHTML = `
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <div style="color: #dc2626; font-size: 20px;">🎤</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #dc2626; margin-bottom: 4px;">Microphone Access Denied</div>
+                            <div style="font-size: 14px; color: #7f1d1d; margin-bottom: 12px;">
+                                Please allow microphone access in your browser settings to use voice input.
+                                <br><br>
+                                <strong>Troubleshooting:</strong>
+                                <br>• Check your system microphone permissions
+                                <br>• Try refreshing the page
+                                <br>• Use the debug tool: <a href="../debug-mic.html" target="_blank" style="color: #dc2626;">Test Microphone</a>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button id="retryPermission" style="
+                                    background: #dc2626;
+                                    color: white;
+                                    border: none;
+                                    padding: 6px 12px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    cursor: pointer;
+                                ">Try Again</button>
+                                <button id="debugMic" style="
+                                    background: #6b7280;
+                                    color: white;
+                                    border: none;
+                                    padding: 6px 12px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    cursor: pointer;
+                                ">Debug Tool</button>
+                                <button id="closePermission" style="
+                                    background: #6b7280;
+                                    color: white;
+                                    border: none;
+                                    padding: 6px 12px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    cursor: pointer;
+                                ">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(permissionMessage);
+                
+                // Add event listeners
+                document.getElementById('retryPermission').addEventListener('click', () => {
+                    document.body.removeChild(permissionMessage);
+                    this.startVoiceRecognition();
+                });
+                
+                document.getElementById('debugMic').addEventListener('click', () => {
+                    window.open('../debug-mic.html', '_blank');
+                });
+                
+                document.getElementById('closePermission').addEventListener('click', () => {
+                    document.body.removeChild(permissionMessage);
+                    this.cancelVoiceInput();
+                });
+                
+                // Auto-remove after 15 seconds
+                setTimeout(() => {
+                    if (document.body.contains(permissionMessage)) {
+                        document.body.removeChild(permissionMessage);
+                    }
+                }, 15000);
+            }
+
+            showNetworkErrorDialog() {
+                const networkMessage = document.createElement('div');
+                networkMessage.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #fef3c7;
+                    border: 1px solid #f59e0b;
+                    border-radius: 8px;
+                    padding: 16px;
+                    max-width: 400px;
+                    z-index: 1000;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                `;
+                
+                networkMessage.innerHTML = `
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <div style="color: #d97706; font-size: 20px;">🌐</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: #d97706; margin-bottom: 4px;">Network Connection Required</div>
+                            <div style="font-size: 14px; color: #92400e; margin-bottom: 12px;">
+                                Voice recognition requires an internet connection to work. Please check your connection and try again.
+                                <br><br>
+                                <strong>Alternative Options:</strong>
+                                <br>• Use text input instead of voice
+                                <br>• Check your internet connection
+                                <br>• Try again when connected
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button id="retryNetwork" style="
+                                    background: #d97706;
+                                    color: white;
+                                    border: none;
+                                    padding: 6px 12px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    cursor: pointer;
+                                ">Try Again</button>
+                                <button id="useTextInput" style="
+                                    background: #6b7280;
+                                    color: white;
+                                    border: none;
+                                    padding: 6px 12px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    cursor: pointer;
+                                ">Use Text Input</button>
+                                <button id="closeNetwork" style="
+                                    background: #6b7280;
+                                    color: white;
+                                    border: none;
+                                    padding: 6px 12px;
+                                    border-radius: 4px;
+                                    font-size: 12px;
+                                    cursor: pointer;
+                                ">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(networkMessage);
+                
+                // Add event listeners
+                document.getElementById('retryNetwork').addEventListener('click', () => {
+                    document.body.removeChild(networkMessage);
+                    this.startVoiceRecognition();
+                });
+                
+                document.getElementById('useTextInput').addEventListener('click', () => {
+                    document.body.removeChild(networkMessage);
+                    this.cancelVoiceInput();
+                    this.messageInput.focus();
+                });
+                
+                document.getElementById('closeNetwork').addEventListener('click', () => {
+                    document.body.removeChild(networkMessage);
+                    this.cancelVoiceInput();
+                });
+                
+                // Auto-remove after 20 seconds
+                setTimeout(() => {
+                    if (document.body.contains(networkMessage)) {
+                        document.body.removeChild(networkMessage);
+                    }
+                }, 20000);
+            }
+
+            showNetworkCheckIndicator() {
+                const indicator = document.createElement('div');
+                indicator.id = 'networkCheckIndicator';
+                indicator.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #dbeafe;
+                    border: 1px solid #3b82f6;
+                    border-radius: 8px;
+                    padding: 12px 16px;
+                    z-index: 1000;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                `;
+                
+                indicator.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="color: #3b82f6; font-size: 16px;">🌐</div>
+                        <div style="color: #1e40af; font-size: 14px;">Checking network connection...</div>
+                    </div>
+                `;
+                
+                document.body.appendChild(indicator);
+            }
+
+            hideNetworkCheckIndicator() {
+                const indicator = document.getElementById('networkCheckIndicator');
+                if (indicator) {
+                    document.body.removeChild(indicator);
+                }
+            }
+
+            async checkNetworkConnection() {
+                try {
+                    const response = await fetch('https://www.google.com/generate_204', { 
+                        method: 'HEAD',
+                        mode: 'no-cors',
+                        cache: 'no-cache'
+                    });
+                    return true;
+                } catch (error) {
+                    console.log('🌐 Network check failed:', error);
+                    return false;
+                }
+            }
+
+            updateVoiceInputDisplay() {
+                if (this.showVoiceInput) {
+                    this.voiceInputContainer.classList.add('show');
+                    this.regularInputContainer.style.display = 'none';
+                    
+                    if (this.isListening) {
+                        this.listeningAnimation.style.display = 'flex';
+                        this.transcribedText.style.display = 'none';
+                        this.voiceConfirmBtn.disabled = true;
+                    } else if (this.transcribedTextContent) {
+                        this.listeningAnimation.style.display = 'none';
+                        this.transcribedText.style.display = 'block';
+                        this.transcribedText.textContent = this.transcribedTextContent;
+                        this.voiceConfirmBtn.disabled = false;
+                    } else {
+                        this.listeningAnimation.style.display = 'none';
+                        this.transcribedText.style.display = 'none';
+                        this.voiceConfirmBtn.disabled = true;
+                    }
+                } else {
+                    this.voiceInputContainer.classList.remove('show');
+                    this.regularInputContainer.style.display = 'flex';
+                }
+            }
+
+            confirmVoiceInput() {
+                this.messageInput.value = this.transcribedTextContent;
+                this.updateSendButton();
+                this.cancelVoiceInput();
+                if (this.recognition) {
+                    this.recognition.stop();
+                }
+                this.messageInput.focus();
+            }
+
+            cancelVoiceInput() {
+                this.showVoiceInput = false;
+                this.transcribedTextContent = '';
+                this.isListening = false;
+                this.updateVoiceInputDisplay();
+                if (this.recognition) {
+                    this.recognition.stop();
+                }
+                // Clean up media stream
+                if (this.mediaStream) {
+                    this.mediaStream.getTracks().forEach(track => track.stop());
+                    this.mediaStream = null;
+                }
+            }
+
+            showKeyboardShortcutPopup() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100vw;
+                    height: 100vh;
+                    background: rgba(0, 0, 0, 0.5);
+                    backdrop-filter: blur(4px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 1000;
+                `;
+
+                const popup = document.createElement('div');
+                popup.style.cssText = `
+                    background: white;
+                    border-radius: 16px;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    max-width: 448px;
+                    width: 100%;
+                    margin: 0 16px;
+                    transform: scale(1);
+                    transition: all 0.3s ease-out;
+                `;
+
+                const useCases = [
+                    {
+                        id: 'homemaker',
+                        title: 'Homemaker',
+                        description: 'Start a home business - from pickle making to daily operations',
+                        userParam: 'rukmani',
+                        icon: '🏠'
+                    },
+                    {
+                        id: 'student',
+                        title: 'Student Use Case',
+                        description: 'Access lesson materials, submit assignments, and track progress',
+                        userParam: 'shreya',
+                        icon: '🎓'
+                    },
+                    {
+                        id: 'banking',
+                        title: 'Banking',
+                        description: 'Financial services and banking operations',
+                        userParam: 'avinash',
+                        icon: '🏦'
+                    },
+                    {
+                        id: 'ai-companion',
+                        title: 'JioWorkspace AI Companion',
+                        description: 'Full-featured AI assistant with advanced capabilities',
+                        userParam: 'ai-bot',
+                        icon: '🤖'
+                    }
+                ];
+
+                const currentUrl = new URL(window.location.href);
+                const currentUser = currentUrl.searchParams.get('user');
+                const currentPath = currentUrl.pathname;
+
+                popup.innerHTML = `
+                    <div style="padding: 24px; border-bottom: 1px solid #e5e7eb;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <h2 style="font-size: 20px; font-weight: 600; color: #111827; margin: 0;">Choose Use Case</h2>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <button id="reloadBtn" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; color: #6b7280; background: none; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    Reload (${currentUrl.hostname})
+                                </button>
+                                <button id="closePopup" style="color: #9ca3af; background: none; border: none; cursor: pointer; transition: color 0.2s;">
+                                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p style="font-size: 14px; color: #6b7280; margin: 0;">
+                            Press <kbd style="padding: 2px 8px; background: #f3f4f6; border-radius: 4px; font-size: 12px;">Ctrl+K</kbd> or <kbd style="padding: 2px 8px; background: #f3f4f6; border-radius: 4px; font-size: 12px;">Cmd+K</kbd> to open this menu
+                        </p>
+                    </div>
+                    <div style="padding: 24px;">
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            ${useCases.map(useCase => {
+                                const isActive = useCase.userParam === 'ai-bot' 
+                                    ? currentPath === '/ai-bot'
+                                    : currentUser === useCase.userParam;
+                                return `
+                                    <button class="use-case-btn" data-user-param="${useCase.userParam}" style="
+                                        width: 100%;
+                                        padding: 16px;
+                                        text-align: left;
+                                        border-radius: 12px;
+                                        border: 1px solid ${isActive ? '#8b5cf6' : '#e5e7eb'};
+                                        background: ${isActive ? '#f3e8ff' : 'white'};
+                                        transition: all 0.2s;
+                                        cursor: pointer;
+                                        position: relative;
+                                    ">
+                                        <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                            <div style="font-size: 24px;">${useCase.icon}</div>
+                                            <div style="flex: 1; min-width: 0;">
+                                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                                    <h3 style="font-size: 18px; font-weight: 500; color: #111827; margin: 0;">${useCase.title}</h3>
+                                                    ${isActive ? '<span style="padding: 2px 8px; background: #8b5cf6; color: white; font-size: 12px; border-radius: 12px; font-weight: 500;">Active</span>' : ''}
+                                                </div>
+                                                <p style="font-size: 14px; color: #6b7280; margin: 0;">${useCase.description}</p>
+                                            </div>
+                                            <div style="color: #9ca3af;">
+                                                ${isActive ? 
+                                                    '<svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" style="color: #8b5cf6;"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>' :
+                                                    '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>'
+                                                }
+                                            </div>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <div style="padding: 24px; background: #f9fafb; border-radius: 0 0 16px 16px;">
+                        <p style="font-size: 12px; color: #6b7280; text-align: center; margin: 0;">
+                            Each use case reloads the page with personalized AI assistance
+                        </p>
+                    </div>
+                `;
+
+                overlay.appendChild(popup);
+                document.body.appendChild(overlay);
+                document.body.style.overflow = 'hidden';
+
+                // Add event listeners
+                document.getElementById('closePopup').addEventListener('click', () => {
+                    document.body.removeChild(overlay);
+                    document.body.style.overflow = 'unset';
+                });
+
+                document.getElementById('reloadBtn').addEventListener('click', () => {
+                    window.location.reload();
+                });
+
+                // Use case buttons
+                popup.querySelectorAll('.use-case-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const userParam = btn.getAttribute('data-user-param');
+                        if (userParam === 'ai-bot') {
+                            window.location.href = '/ai-bot';
+                        } else {
+                            const currentUrl = new URL(window.location.href);
+                            currentUrl.searchParams.set('user', userParam);
+                            window.location.href = currentUrl.toString();
+                        }
+                    });
+                });
+
+                // Close on overlay click
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        document.body.removeChild(overlay);
+                        document.body.style.overflow = 'unset';
+                    }
+                });
+
+                // Close on Escape key
+                const handleEscape = (e) => {
+                    if (e.key === 'Escape') {
+                        document.body.removeChild(overlay);
+                        document.body.style.overflow = 'unset';
+                        document.removeEventListener('keydown', handleEscape);
+                    }
+                };
+                document.addEventListener('keydown', handleEscape);
+            }
+
+            scrollToBottom() {
+                this.chatContent.scrollTop = this.chatContent.scrollHeight;
+            }
+        }
+
+        // Initialize the AI Bot when the page loads
+        let aiBotInstance;
+        document.addEventListener('DOMContentLoaded', () => {
+            aiBotInstance = new AIBot();
+        });
+        
+        // Test function for typing indicator
+        function testTypingIndicator() {
+            console.log('🧪 Testing typing indicator...');
+            if (aiBotInstance) {
+                aiBotInstance.showTypingIndicator();
+                setTimeout(() => {
+                    aiBotInstance.hideTypingIndicator();
+                }, 3000);
+            }
+        }
+    </script>
 </body>
 </html>

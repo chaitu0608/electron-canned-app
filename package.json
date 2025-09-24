@@ -1,46 +1,78 @@
 {
-  "name": "my-electron-app",
+  "name": "ai-bot-app",
   "version": "1.0.0",
-  "description": "A minimal cross-platform Electron app",
+  "description": "AI Bot Desktop Application with Voice Recognition",
   "main": "main.js",
+  "homepage": "./",
   "scripts": {
     "start": "electron .",
+    "dev": "electron . --dev",
     "build": "electron-builder",
     "build:linux": "electron-builder --linux",
     "build:windows": "electron-builder --win",
     "build:macos": "electron-builder --mac",
     "build:all": "electron-builder --linux --win --mac",
-    "dist": "npm run build:all"
+    "dist": "npm run build:all",
+    "pack": "electron-builder --dir",
+    "postinstall": "electron-builder install-app-deps"
   },
-  "keywords": ["electron", "cross-platform", "desktop"],
-  "author": "Your Name",
+  "keywords": ["electron", "ai", "voice-recognition", "desktop", "mac"],
+  "author": "AI Bot Team",
   "license": "MIT",
   "devDependencies": {
     "electron": "^28.0.0",
     "electron-builder": "^24.9.1"
   },
   "build": {
-    "appId": "com.example.my-electron-app",
-    "productName": "My Electron App",
+    "appId": "com.aibot.app",
+    "productName": "AI Bot",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "assets"
     },
     "files": [
       "main.js",
       "src/**/*",
-      "package.json"
+      "debug-mic.html",
+      "MICROPHONE_TROUBLESHOOTING.md",
+      "package.json",
+      "!node_modules/**/*",
+      "!dist/**/*"
     ],
+    "extraResources": [
+      {
+        "from": "src/ai-bot-assets",
+        "to": "ai-bot-assets"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "entitlements": "assets/entitlements.mac.plist",
+      "entitlementsInherit": "assets/entitlements.mac.plist",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "notarize": false
+    },
     "linux": {
       "target": "AppImage",
       "category": "Utility"
     },
     "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico"
+      "target": "nsis"
     },
-    "mac": {
-      "target": "dmg",
-      "category": "public.app-category.utilities"
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     }
   }
 }
