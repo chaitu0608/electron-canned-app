@@ -1,0 +1,112 @@
+const { app, BrowserWindow } = require('electron');
+const path = require('path');
+
+// Keep global references of the window objects
+let mainWindow;
+let splashWindow;
+
+function createSplashWindow() {
+  // Create the splash screen window
+  splashWindow = new BrowserWindow({
+    width: 400,
+    height: 300,
+    frame: false, // Remove window borders
+    alwaysOnTop: true,
+    transparent: true,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false
+    },
+    show: false,
+    resizable: false,
+    skipTaskbar: true
+  });
+
+  // Load the splash screen HTML
+  splashWindow.loadFile('src/splash.html');
+
+  // Show splash screen when ready
+  splashWindow.once('ready-to-show', () => {
+    splashWindow.show();
+  });
+
+  // Handle splash window closed
+  splashWindow.on('closed', () => {
+    splashWindow = null;
+  });
+}
+
+function createMainWindow() {
+  // Create the main browser window
+  mainWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    frame: false, // Remove window borders
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false,
+      enableRemoteModule: true // Enable remote module for window controls
+    },
+    icon: path.join(__dirname, 'assets/icon.png'), // Optional icon
+    show: false // Don't show until ready
+  });
+
+  // Load the local HTML file
+  mainWindow.loadFile('src/index.html');
+
+  // Show main window when ready and close splash screen
+  mainWindow.once('ready-to-show', () => {
+    // Close splash screen after a short delay
+    setTimeout(() => {
+      if (splashWindow) {
+        splashWindow.close();
+      }
+      mainWindow.show();
+    }, 2000); // 2 second splash screen
+  });
+
+  // Enable dev tools based on environment variable
+  if (process.env.DEV_TOOLS === 'true') {
+    mainWindow.webContents.openDevTools();
+  }
+
+  // Handle window closed
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+}
+
+function createWindow() {
+  // Create splash screen first
+  createSplashWindow();
+  
+  // Then create main window
+  createMainWindow();
+}
+
+// This method will be called when Electron has finished initialization
+app.whenReady().then(createWindow);
+
+// Quit when all windows are closed
+app.on('window-all-closed', () => {
+  // On macOS, keep the app running even when all windows are closed
+  // unless the user explicitly quits with Cmd + Q
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+app.on('activate', () => {
+  // On macOS, re-create a window when the dock icon is clicked
+  // and there are no other windows open
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createWindow();
+  }
+});
+
+// Security: Prevent new window creation
+app.on('web-contents-created', (event, contents) => {
+  contents.on('new-window', (event, navigationUrl) => {
+    event.preventDefault();
+  });
+});
