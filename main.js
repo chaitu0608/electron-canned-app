@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
 // Keep global references of the window objects
@@ -41,6 +41,7 @@ function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    fullscreen: true, // Start in full screen mode
     frame: false, // Remove window borders
     webPreferences: {
       nodeIntegration: true,
@@ -56,6 +57,13 @@ function createMainWindow() {
 
   // Load the local HTML file
   mainWindow.loadFile('src/index.html');
+  
+  // Expose a global function to close the app
+  mainWindow.webContents.executeJavaScript(`
+    window.closeElectronApp = function() {
+      require('electron').ipcRenderer.send('close-app');
+    };
+  `);
 
   // Handle permission requests
   mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
@@ -87,7 +95,21 @@ function createMainWindow() {
         splashWindow.close();
       }
       mainWindow.show();
+      // Ensure full screen mode is active
+      mainWindow.setFullScreen(true);
     }, 2000); // 2 second splash screen
+  });
+
+  // Add keyboard shortcuts for full screen toggle
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    // F11 or Cmd+Ctrl+F to toggle full screen
+    if (input.key === 'F11' || (input.meta && input.control && input.key === 'f')) {
+      mainWindow.setFullScreen(!mainWindow.isFullScreen());
+    }
+    // Escape to exit full screen
+    if (input.key === 'Escape' && mainWindow.isFullScreen()) {
+      mainWindow.setFullScreen(false);
+    }
   });
 
   // Enable dev tools based on environment variable
@@ -134,6 +156,12 @@ app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow();
   }
+});
+
+// Handle IPC message to close the app
+ipcMain.on('close-app', () => {
+  console.log('Received close-app message from renderer');
+  app.quit();
 });
 
 // Security: Prevent new window creation
