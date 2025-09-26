@@ -32,17 +32,86 @@ function setupComputerSelectionButtons() {
             const computerTypes = ['Regular', 'Pro', 'Pro Max'];
             const selectedType = computerTypes[index];
             
-            // Highlight the selected card
-            highlightSelectedCard(index);
-            
-            // Show a confirmation message
-            showConfirmationMessage(`You selected the ${selectedType} computer. Setting up your virtual environment...`);
-            
-            // Here you would typically initiate the setup process
-            // For now, we'll just simulate a loading state
-            simulateLoading(selectedType, index);
+            // Start the card animation sequence
+            startCardAnimationSequence(index, selectedType);
         });
     });
+}
+
+/**
+ * Start the card animation sequence
+ * @param {number} selectedIndex - The index of the selected card
+ * @param {string} selectedType - The type of computer selected
+ */
+function startCardAnimationSequence(selectedIndex, selectedType) {
+    const cards = document.querySelectorAll('.computer-card');
+    const selectedCard = cards[selectedIndex];
+    const computerOptions = document.querySelector('.computer-options');
+    
+    console.log('=== ANIMATION SEQUENCE START ===');
+    console.log(`Selected card index: ${selectedIndex}`);
+    console.log(`Selected type: ${selectedType}`);
+    
+    // Disable all interactions
+    computerOptions.classList.add('animating');
+    document.querySelectorAll('.get-started-btn').forEach(btn => {
+        btn.disabled = true;
+        btn.style.pointerEvents = 'none';
+    });
+    
+    // STEP 1: User clicks card - other cards dissolve
+    console.log('STEP 1: Dissolving other cards...');
+    cards.forEach((card, index) => {
+        if (index !== selectedIndex) {
+            card.classList.add('card-dissolving');
+            console.log(`Card ${index} dissolving`);
+        }
+    });
+    
+    // STEP 2: After other cards dissolve, selected card moves to center
+    setTimeout(() => {
+        console.log('STEP 2: Moving selected card to center...');
+        
+        // Calculate center position
+        const viewportCenter = window.innerWidth / 2;
+        const cardRect = selectedCard.getBoundingClientRect();
+        const cardCenter = cardRect.left + (cardRect.width / 2);
+        const moveDistance = viewportCenter - cardCenter;
+        
+        console.log(`Moving card by ${moveDistance}px to center`);
+        
+        // Add moving class and set up for animation
+        selectedCard.classList.add('card-moving');
+        
+        // Set up smooth transition
+        selectedCard.style.transition = 'transform 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+        selectedCard.style.transform = 'none';
+        
+        // Force reflow
+        selectedCard.offsetHeight;
+        
+        // Move to center
+        selectedCard.style.transform = `translateX(${moveDistance}px)`;
+        
+        // STEP 3: After card reaches center, dissolve it in the translated position
+        setTimeout(() => {
+            console.log('STEP 3: Dissolving selected card in translated position...');
+            selectedCard.classList.add('card-final-dissolve');
+            selectedCard.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            selectedCard.style.opacity = '0';
+            // Keep the translateX position and add scale + translateY
+            selectedCard.style.transform = `translateX(${moveDistance}px) scale(0.3) translateY(-30px)`;
+            selectedCard.style.pointerEvents = 'none';
+            
+            // After dissolve, show chat interface
+            setTimeout(() => {
+                console.log('Transitioning to chat interface...');
+                showChatInterface(selectedType, selectedIndex);
+            }, 800);
+            
+        }, 1200); // Wait for movement to complete (1.2s)
+        
+    }, 800); // Wait for other cards to dissolve (0.6s + buffer)
 }
 
 /**
@@ -138,13 +207,23 @@ function simulateLoading(computerType, index) {
  * @param {number} index - The index of the selected computer type
  */
 function showChatInterface(computerType, index) {
-    // Hide the main content
+    // Hide the main content with fade out
     const mainContent = document.querySelector('.main-content');
-    mainContent.style.display = 'none';
+    mainContent.style.opacity = '0';
+    mainContent.style.transform = 'translateY(20px)';
+    mainContent.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
     
     // Hide the header bar
     const headerBar = document.querySelector('.header-bar');
-    headerBar.style.display = 'none';
+    headerBar.style.opacity = '0';
+    headerBar.style.transform = 'translateY(-20px)';
+    headerBar.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    
+    // After fade out, hide the elements completely
+    setTimeout(() => {
+        mainContent.style.display = 'none';
+        headerBar.style.display = 'none';
+    }, 500);
     
     // Update the selected plan in the chat message
     const planName = document.querySelector('.plan-name');
@@ -169,9 +248,18 @@ function showChatInterface(computerType, index) {
     planIconImg.style.width = '16px';
     planIconImg.style.height = '16px';
     
-    // Show the chat interface
+    // Show the chat interface with fade in
     const chatInterface = document.querySelector('.chat-interface');
     chatInterface.style.display = 'flex';
+    chatInterface.style.opacity = '0';
+    chatInterface.style.transform = 'translateY(20px)';
+    chatInterface.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    
+    // Fade in the chat interface
+    setTimeout(() => {
+        chatInterface.style.opacity = '1';
+        chatInterface.style.transform = 'translateY(0)';
+    }, 100);
     
     // Show loader and then messages with delay
     showChatMessagesWithLoader();
