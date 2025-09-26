@@ -6,6 +6,8 @@
   "homepage": "./",
   "scripts": {
     "start": "electron .",
+    "start-no-sandbox": "electron . --no-sandbox",
+    "start-app": "node start-app.js",
     "dev": "electron . --dev",
     "build": "electron-builder",
     "build:linux": "electron-builder --linux",

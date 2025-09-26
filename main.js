@@ -8,18 +8,20 @@ let splashWindow;
 function createSplashWindow() {
   // Create the splash screen window
   splashWindow = new BrowserWindow({
-    width: 400,
-    height: 300,
+    width: 1920,
+    height: 1080,
+    fullscreen: true, // Use fullscreen mode
     frame: false, // Remove window borders
     alwaysOnTop: true,
-    transparent: true,
+    transparent: false,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false
     },
     show: false,
     resizable: false,
-    skipTaskbar: true
+    skipTaskbar: true,
+    center: true
   });
 
   // Load the splash screen HTML
@@ -27,6 +29,7 @@ function createSplashWindow() {
 
   // Show splash screen when ready
   splashWindow.once('ready-to-show', () => {
+    splashWindow.setFullScreen(true);
     splashWindow.show();
   });
 
@@ -39,8 +42,8 @@ function createSplashWindow() {
 function createMainWindow() {
   // Create the main browser window
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: 1920,
+    height: 1080,
     fullscreen: true, // Start in full screen mode
     frame: false, // Remove window borders
     webPreferences: {
@@ -55,8 +58,8 @@ function createMainWindow() {
     show: false // Don't show until ready
   });
 
-  // Load the local HTML file
-  mainWindow.loadFile('src/index.html');
+  // Load the JioPC interface HTML file
+  mainWindow.loadFile('src/jiopc-interface.html');
   
   // Expose a global function to close the app
   mainWindow.webContents.executeJavaScript(`
@@ -92,12 +95,30 @@ function createMainWindow() {
     // Close splash screen after a short delay
     setTimeout(() => {
       if (splashWindow) {
-        splashWindow.close();
+        // Fade out the splash window (using CSS transition in splash.html)
+        splashWindow.webContents.executeJavaScript(`
+          document.body.style.opacity = '0';
+          document.body.style.transition = 'opacity 0.8s ease';
+        `);
+        
+        // After fade out, close splash and show main window
+        setTimeout(() => {
+          splashWindow.close();
+          mainWindow.show();
+          // Ensure full screen mode is active
+          mainWindow.setFullScreen(true);
+          
+          // Fade in the main window
+          mainWindow.webContents.executeJavaScript(`
+            document.body.style.opacity = '1';
+            document.body.style.transition = 'opacity 0.8s ease';
+          `);
+        }, 800);
+      } else {
+        mainWindow.show();
+        mainWindow.setFullScreen(true);
       }
-      mainWindow.show();
-      // Ensure full screen mode is active
-      mainWindow.setFullScreen(true);
-    }, 2000); // 2 second splash screen
+    }, 4000); // 4 second splash screen
   });
 
   // Add keyboard shortcuts for full screen toggle
