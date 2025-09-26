@@ -92,33 +92,46 @@ function createMainWindow() {
 
   // Show main window when ready and close splash screen
   mainWindow.once('ready-to-show', () => {
-    // Close splash screen after a short delay
-    setTimeout(() => {
-      if (splashWindow) {
-        // Fade out the splash window (using CSS transition in splash.html)
-        splashWindow.webContents.executeJavaScript(`
-          document.body.style.opacity = '0';
-          document.body.style.transition = 'opacity 0.8s ease';
-        `);
+    // Wait for any key press on splash screen before transitioning
+    if (splashWindow) {
+      // Add key press listener to splash screen
+      splashWindow.webContents.executeJavaScript(`
+        let keyPressed = false;
         
-        // After fade out, close splash and show main window
-        setTimeout(() => {
-          splashWindow.close();
-          mainWindow.show();
-          // Ensure full screen mode is active
-          mainWindow.setFullScreen(true);
-          
-          // Fade in the main window
-          mainWindow.webContents.executeJavaScript(`
-            document.body.style.opacity = '1';
-            document.body.style.transition = 'opacity 0.8s ease';
-          `);
-        }, 800);
-      } else {
-        mainWindow.show();
-        mainWindow.setFullScreen(true);
-      }
-    }, 4000); // 4 second splash screen
+        // Add visual indicator that user should press any key
+        const loadingText = document.querySelector('.loading-text');
+        const originalText = loadingText.textContent;
+        
+        // Update loading text to indicate key press needed
+        loadingText.textContent = 'Press any key to continue...';
+        loadingText.style.animation = 'fadeInOut 1s ease-in-out infinite';
+        
+        // Add key press listener
+        document.addEventListener('keydown', function(event) {
+          if (!keyPressed) {
+            keyPressed = true;
+            loadingText.textContent = 'Loading...';
+            
+            // Notify main process that key was pressed
+            require('electron').ipcRenderer.send('splash-key-pressed');
+          }
+        });
+        
+        // Also listen for mouse clicks
+        document.addEventListener('click', function(event) {
+          if (!keyPressed) {
+            keyPressed = true;
+            loadingText.textContent = 'Loading...';
+            
+            // Notify main process that key was pressed
+            require('electron').ipcRenderer.send('splash-key-pressed');
+          }
+        });
+      `);
+    } else {
+      mainWindow.show();
+      mainWindow.setFullScreen(true);
+    }
   });
 
   // Add keyboard shortcuts for full screen toggle
@@ -183,6 +196,33 @@ app.on('activate', () => {
 ipcMain.on('close-app', () => {
   console.log('Received close-app message from renderer');
   app.quit();
+});
+
+// Handle splash screen key press
+ipcMain.on('splash-key-pressed', () => {
+  console.log('Key pressed on splash screen, transitioning to main window');
+  
+  if (splashWindow && mainWindow) {
+    // Fade out the splash window
+    splashWindow.webContents.executeJavaScript(`
+      document.body.style.opacity = '0';
+      document.body.style.transition = 'opacity 0.8s ease';
+    `);
+    
+    // After fade out, close splash and show main window
+    setTimeout(() => {
+      splashWindow.close();
+      mainWindow.show();
+      // Ensure full screen mode is active
+      mainWindow.setFullScreen(true);
+      
+      // Fade in the main window
+      mainWindow.webContents.executeJavaScript(`
+        document.body.style.opacity = '1';
+        document.body.style.transition = 'opacity 0.8s ease';
+      `);
+    }, 800);
+  }
 });
 
 // Security: Prevent new window creation
