@@ -173,8 +173,74 @@ function showChatInterface(computerType, index) {
     const chatInterface = document.querySelector('.chat-interface');
     chatInterface.style.display = 'flex';
     
+    // Show loader and then messages with delay
+    showChatMessagesWithLoader();
+    
     // Set up category selection
     setupCategorySelection();
+}
+
+/**
+ * Show chat messages with loader animation
+ */
+function showChatMessagesWithLoader() {
+    // Show first loader (it's already visible by default)
+    const firstLoader = document.querySelector('.chat-message:first-child .chat-loader');
+    const firstLoaderMessage = document.querySelector('.chat-message:first-child');
+    
+    if (firstLoaderMessage) {
+        firstLoaderMessage.style.display = 'flex';
+    }
+    
+    // After 2 seconds, hide loader and show first message
+    setTimeout(() => {
+        if (firstLoaderMessage) {
+            firstLoaderMessage.style.display = 'none';
+        }
+        
+        // Show first message
+        const firstMessage = document.querySelector('.chat-message:nth-child(2)');
+        if (firstMessage) {
+            firstMessage.style.display = 'flex';
+            firstMessage.style.opacity = '0';
+            firstMessage.style.transform = 'translateY(20px)';
+            firstMessage.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            
+            setTimeout(() => {
+                firstMessage.style.opacity = '1';
+                firstMessage.style.transform = 'translateY(0)';
+            }, 100);
+        }
+        
+        // Show second loader after first message appears
+        setTimeout(() => {
+            const secondLoaderMessage = document.querySelector('.chat-message:nth-child(3)');
+            if (secondLoaderMessage) {
+                secondLoaderMessage.style.display = 'flex';
+            }
+            
+            // After 2 more seconds, hide second loader and show second message
+            setTimeout(() => {
+                if (secondLoaderMessage) {
+                    secondLoaderMessage.style.display = 'none';
+                }
+                
+                // Show second message
+                const secondMessage = document.querySelector('.chat-message:nth-child(4)');
+                if (secondMessage) {
+                    secondMessage.style.display = 'flex';
+                    secondMessage.style.opacity = '0';
+                    secondMessage.style.transform = 'translateY(20px)';
+                    secondMessage.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    
+                    setTimeout(() => {
+                        secondMessage.style.opacity = '1';
+                        secondMessage.style.transform = 'translateY(0)';
+                    }, 100);
+                }
+            }, 2000);
+        }, 1000);
+    }, 2000);
 }
 
 /**
@@ -293,47 +359,59 @@ function setupCategorySelection() {
                     
                     // Show banking example after security message
                     setTimeout(() => {
-                        const bankingExample = document.querySelector('.banking-example-message');
-                        if (bankingExample) {
-                            bankingExample.style.display = 'flex';
-                            bankingExample.style.opacity = '0';
-                            bankingExample.style.transform = 'translateY(20px)';
-                            bankingExample.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        // First dissolve all previous messages
+                        const previousMessages = document.querySelectorAll('.chat-message, .security-message');
+                        previousMessages.forEach((message) => {
+                            message.style.opacity = '0';
+                            message.style.transform = 'translateY(-20px)';
+                            message.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                             
                             setTimeout(() => {
-                                bankingExample.style.opacity = '1';
-                                bankingExample.style.transform = 'translateY(0)';
+                                message.style.display = 'none';
+                            }, 500);
+                        });
+                        
+                        // After dissolve animation, show banking example
+                        setTimeout(() => {
+                            const bankingExample = document.querySelector('.banking-example-message');
+                            if (bankingExample) {
+                                bankingExample.style.display = 'flex';
+                                bankingExample.style.opacity = '0';
+                                bankingExample.style.transform = 'translateY(20px)';
+                                bankingExample.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                                 
-                                // Show success screen after 3 seconds and dissolve all chat messages
                                 setTimeout(() => {
-                                    // Hide all chat messages
-                                    const allChatMessages = document.querySelectorAll('.chat-message, .security-message, .banking-example-message');
-                                    allChatMessages.forEach((message) => {
-                                        message.style.opacity = '0';
-                                        message.style.transform = 'translateY(-20px)';
-                                        message.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                                        
-                                        setTimeout(() => {
-                                            message.style.display = 'none';
-                                        }, 500);
-                                    });
+                                    bankingExample.style.opacity = '1';
+                                    bankingExample.style.transform = 'translateY(0)';
                                     
-                                    // Show success screen centered in chat window
-                                    const successScreen = document.querySelector('.success-completion-screen');
-                                    if (successScreen) {
-                                        successScreen.style.display = 'flex';
-                                        successScreen.style.opacity = '0';
-                                        successScreen.style.transform = 'translateY(20px)';
-                                        successScreen.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                                    // Show success screen after 3 seconds and dissolve banking example
+                                    setTimeout(() => {
+                                        // Hide banking example
+                                        bankingExample.style.opacity = '0';
+                                        bankingExample.style.transform = 'translateY(-20px)';
+                                        bankingExample.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                                         
                                         setTimeout(() => {
-                                            successScreen.style.opacity = '1';
-                                            successScreen.style.transform = 'translateY(0)';
-                                        }, 100);
-                                    }
-                                }, 3000);
-                            }, 100);
-                        }
+                                            bankingExample.style.display = 'none';
+                                            
+                                            // Show success screen centered in chat window
+                                            const successScreen = document.querySelector('.success-completion-screen');
+                                            if (successScreen) {
+                                                successScreen.style.display = 'flex';
+                                                successScreen.style.opacity = '0';
+                                                successScreen.style.transform = 'translateY(20px)';
+                                                successScreen.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                                                
+                                                setTimeout(() => {
+                                                    successScreen.style.opacity = '1';
+                                                    successScreen.style.transform = 'translateY(0)';
+                                                }, 100);
+                                            }
+                                        }, 500);
+                                    }, 3000);
+                                }, 100);
+                            }
+                        }, 600); // Wait for dissolve animation to complete
                     }, 1000);
                 }, 100);
             }
@@ -365,15 +443,23 @@ function setupControlButtons() {
                 // In Electron, you would use:
                 // require('electron').remote.getCurrentWindow().minimize();
             } else if (index === 2) {
-                // Close action
+                // Close action - close the app
                 console.log('Close clicked');
-                // Use the global function defined in main.js to close the app
-                if (window.closeElectronApp) {
-                    window.closeElectronApp();
-                }
+                closeApp();
             }
         });
     });
+}
+
+/**
+ * Close the application
+ */
+function closeApp() {
+    if (window.closeElectronApp) {
+        window.closeElectronApp();
+    } else {
+        window.close();
+    }
 }
 
 /**
@@ -476,9 +562,9 @@ function setupChatInput() {
     // Initial call to handle resize
     handleResize();
     
-    // Add Enter key listener for success screen
+    // Add Enter and Space key listeners for success screen
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' || event.key === ' ') {
             const successScreen = document.querySelector('.success-completion-screen');
             if (successScreen && successScreen.style.display === 'flex') {
                 // Start dissolve animation
@@ -494,12 +580,14 @@ function setupChatInput() {
                     chatInterface.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                 }
                 
-                // Close application after animation
+                // Different actions based on key pressed
                 setTimeout(() => {
-                    if (window.closeElectronApp) {
-                        window.closeElectronApp();
-                    } else {
-                        window.close();
+                    if (event.key === 'Enter') {
+                        // Close application
+                        closeApp();
+                    } else if (event.key === ' ') {
+                        // Restart application from splash screen
+                        window.location.href = 'splash.html';
                     }
                 }, 500);
             }

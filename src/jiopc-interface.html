@@ -375,7 +375,7 @@
             left: 0;
             right: 0;
             width: 100%;
-            padding: 16px 24px;
+            padding: 8px 16px;
             background-color: transparent;
             z-index: 2000;
             margin-bottom: 0;
@@ -393,13 +393,13 @@
             background-color: #F5F5F5;
             border: 2px solid #3E0084;
             border-radius: 12px;
-            padding: 16px 20px;
+            padding: 8px 16px;
             align-items: center;
             justify-content: space-between;
             width: 100%;
             margin: 0 auto;
             max-width: 1860px;
-            min-height: 60px;
+            min-height: 40px;
         }
         
         @media (max-width: 768px) {
@@ -431,8 +431,8 @@
         }
 
         .send-button {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             background-color: #3E0084;
             display: flex;
@@ -441,13 +441,13 @@
             border: none;
             cursor: pointer;
             opacity: 1;
-            padding: 8px;
+            padding: 6px;
             flex-shrink: 0;
         }
 
         .send-button img {
-            width: 20px;
-            height: 20px;
+            width: 16px;
+            height: 16px;
             filter: brightness(0) invert(1); /* Make icon white */
         }
         
@@ -650,7 +650,7 @@
             cursor: pointer;
             transition: all 0.2s ease;
             margin-top: 24px;
-            width: 200px;
+            width: 300px;
             box-shadow: 0 4px 8px rgba(62, 0, 132, 0.2);
             align-self: center;
         }
@@ -949,13 +949,73 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
         
+        /* Chat Loader */
+        .chat-loader {
+            display: flex;
+            flex-direction: row;
+            justify-content: stretch;
+            align-items: stretch;
+            gap: 12px;
+            padding: 16px;
+            background-color: #FFFFFF;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            max-width: 1156px;
+            width: 100%;
+            height: 40px;
+        }
+        
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        
+        .loader-bar {
+            height: 14px;
+            border-radius: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .loader-bar-1 {
+            width: 100%;
+            height: 14px;
+            background: #C589FF;
+            background: linear-gradient(to right, #C589FF, #8EC5FC);
+            border-radius: 200px;
+            animation: loaderPulse 1.5s ease-in-out infinite;
+        }
+        
+        .loader-bar-2 {
+            width: 321px;
+            height: 14px;
+            background: #AC57FF;
+            background: linear-gradient(to right, #AC57FF, #8EC5FC);
+            border-radius: 200px;
+            animation: loaderPulse 1.5s ease-in-out infinite 0.3s;
+        }
+        
+        @keyframes loaderPulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scaleX(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
         /* Success Completion Screen */
         .success-completion-screen {
             display: none;
             flex-direction: column;
             align-items: center;
             gap: 40px;
-            padding: 200px 20px 40px 20px;
+            padding: 300px 20px 40px 20px;
             width: 100%;
             max-width: 800px;
             margin: 0 auto;
@@ -1172,7 +1232,7 @@
             }
             
             .continue-btn {
-                width: 180px;
+                width: 280px;
                 padding: 14px 28px;
                 font-size: 16px;
                 margin-top: 20px;
@@ -1359,6 +1419,18 @@
         </div>
     </div>
 
+    <!-- Input Area for Plan Selection -->
+    <div class="input-area">
+        <div class="input-container">
+            <div class="input-placeholder">Banking, 3D Modelling, Shopping, A.I.</div>
+            <div class="input-actions">
+                <button class="send-button">
+                    <img src="./assets/jiopc-icons/send_message_icon.svg" alt="Send">
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Chat Interface (Hidden by default) -->
     <div class="chat-interface" style="display: none;">
         <!-- Chat Header -->
@@ -1384,8 +1456,25 @@
         
         <!-- Chat Messages -->
         <div class="chat-messages">
-            <!-- First message - Plan selection -->
+            <!-- Loader for first message -->
             <div class="chat-message ai">
+                <div class="message-icon">
+                    <img src="./assets/jiopc-icons/ai-sparkle-icon.svg" alt="AI Assistant">
+                </div>
+                <div class="chat-loader">
+                    <div class="loader-container">
+                        <div class="loader-bar">
+                            <div class="loader-bar-1"></div>
+                        </div>
+                        <div class="loader-bar">
+                            <div class="loader-bar-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- First message - Plan selection (hidden initially) -->
+            <div class="chat-message ai" style="display: none;">
                 <div class="message-icon">
                     <img src="./assets/jiopc-icons/ai-sparkle-icon.svg" alt="AI Assistant">
                 </div>
@@ -1405,8 +1494,25 @@
                 </div>
             </div>
             
-            <!-- Second message - Category selection -->
-            <div class="chat-message ai">
+            <!-- Loader for second message -->
+            <div class="chat-message ai" style="display: none;">
+                <div class="message-icon">
+                    <img src="./assets/jiopc-icons/ai-sparkle-icon.svg" alt="AI Assistant">
+                </div>
+                <div class="chat-loader">
+                    <div class="loader-container">
+                        <div class="loader-bar">
+                            <div class="loader-bar-1"></div>
+                        </div>
+                        <div class="loader-bar">
+                            <div class="loader-bar-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Second message - Category selection (hidden initially) -->
+            <div class="chat-message ai" style="display: none;">
                 <div class="message-icon">
                     <img src="./assets/jiopc-icons/ai-sparkle-icon.svg" alt="AI Assistant">
                 </div>
